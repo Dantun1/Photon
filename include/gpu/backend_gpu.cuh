@@ -19,10 +19,12 @@ namespace photon::gpu
 
     using DimVec = std::vector<size_t>;
 
-    // -- Max dims supported in gpu backend --
+    // Max dims supported in gpu backend 
     constexpr int MAX_DIMS = 10;
 
-    // -- Metadata struct to pass to gpu kernels --
+    /**
+     * Metadata struct to pass to gpu kernels 
+     */
     struct TensorMeta
     {
         int rank;
@@ -31,7 +33,10 @@ namespace photon::gpu
         size_t offset;
     };
 
-    // -- VRAM memory buffer --
+
+    /**
+     * Wrapper over allocated buffer.
+     */
     template <typename T>
     class CompactArray
     {
@@ -60,8 +65,9 @@ namespace photon::gpu
         size_t _size;
     };
 
-    // -- Singleton for device properties + dynamic kernel dispatch --
-    // (better than dependency injection alternative)
+    /**
+     *  Singleton for device properties + dynamic kernel dispatch 
+     */
     struct PHOTON_API DeviceManager
     {
     public:
