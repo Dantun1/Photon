@@ -17,24 +17,24 @@ namespace photon::gpu {
     */
     struct Chunk {
     public:
+        explicit Chunk(std::byte* d_start, size_t sz, bool is_small);
+        explicit Chunk(std::byte* d_start, size_t sz, bool is_small, bool is_allocated, Chunk* prev, Chunk* next);
+
         std::byte* handle() const noexcept; // handle to device memory, 
         size_t size() const noexcept;
     private:
         friend class TensorAllocator;
+        
+
         std::byte* _d_start = nullptr;
         size_t _sz = 0;
+        bool _is_small = false;
         bool _is_allocated = false;
 
         // prev/next node in resident pool
         Chunk* _prev = nullptr; 
         Chunk* _next = nullptr;
-
-        TensorAllocator* _alloc = nullptr;
     };
-
-
-
-
 
     /**
     * TensorAllocator 
@@ -52,7 +52,7 @@ namespace photon::gpu {
     * size. It is desirable to allocate smaller tensors in smaller pools and reserve larger pools for larger tensors to prevent internal fragmentation.
     *
     *
-    * It is a singleton to enforce static storage duration i.e. impossible to be destroyed before allocated chunks
+    * It is a singleton, intentionally leaked on heap to ensure it is never destroyed (enforcing chunk lifetime is shorter + no double cudafree)
     */
     class PHOTON_API TensorAllocator {
     private:
@@ -87,6 +87,7 @@ namespace photon::gpu {
         };
 
     public:
+        // TODO: to prevent leaking chunk nodes,transition to std::set<ChunkPtr>
         using ChunkPtr = std::unique_ptr<Chunk, ChunkDeleter>;
 
         static TensorAllocator& get();
@@ -94,13 +95,16 @@ namespace photon::gpu {
         TensorAllocator(const TensorAllocator&) = delete;
         TensorAllocator& operator=(const TensorAllocator&) = delete;
 
-        ~TensorAllocator(); //delete chunk nodes 
-
         ChunkPtr allocate(size_t requested_bytes);
         void free(Chunk*) noexcept;
 
     private:
         TensorAllocator();
+
+
+        std::optional<Chunk*> request_payload(size_t payload_size, bool is_small);
+
+        bool create_new_pool(is_small);
 
         std::vector<Pool> _pools;
 
