@@ -4,14 +4,14 @@
 
 ## Description
 
-A Deep Learning framework with an imperative style API, similar to PyTorch.
+A Deep Learning framework, similar to PyTorch.
 
 Implements a dynamic computational graph in Python that dispatches heavy arithmetic operations to
 an optimized C++/CUDA backend.
 
 ## Status
 
-Finishing frontend
+Finishing frontend + adding a caching allocator for gpu backend.
 
 ## Build
 
